@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JobHub - Cổng Tuyển Dụng & Việc Làm Toàn Diện</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 font-sans text-slate-700 min-h-screen flex flex-col">
+
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-indigo-600 text-white w-10 h-10 rounded-xl flex items-center justify-center font-black text-xl shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-briefcase"></i>
+                </div>
+                <span class="text-2xl font-black text-slate-900 tracking-tight">Job<span class="text-indigo-600">Hub</span></span>
+            </div>
+
+            <nav class="flex items-center space-x-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                <button onclick="switchView('candidate')" id="nav-cand" class="flex items-center space-x-2 px-5 py-2.5 rounded-lg font-bold transition duration-200 shadow-sm bg-white text-indigo-600">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <span>Ứng Viên</span>
+                </button>
+                <button onclick="switchView('employer')" id="nav-emp" class="flex items-center space-x-2 px-5 py-2.5 rounded-lg font-bold text-slate-500 hover:text-slate-800 transition duration-200">
+                    <i class="fa-solid fa-building"></i>
+                    <span>Nhà Tuyển Dụng</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-6 py-8">
+
+        <div id="view-candidate" class="fade-in space-y-8">
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="bg-indigo-50 text-indigo-600 w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-regular fa-id-card"></i></div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Hồ Sơ Ứng Viên</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Họ và Tên</label>
+                        <input type="text" id="cand-name" value="Nguyễn Văn A" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-semibold text-slate-800 focus:outline-none focus:ring-4 focus:ring-indigo-100 focus:border-indigo-400 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Kỹ năng của bạn (Phân tách bằng dấu phẩy)</label>
+                        <input type="text" id="cand-skills" value="React, JavaScript, CSS" oninput="renderSuggestedJobs()" class="w-full border-2 border-indigo-200 rounded-xl p-3.5 font-extrabold text-indigo-600 focus:outline-none focus:ring-4 focus:ring-indigo-100 focus:border-indigo-400 transition">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-emerald-50 to-teal-50/50 p-6 rounded-2xl border border-emerald-200/60 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-emerald-500 text-white w-8 h-8 rounded-lg flex items-center justify-center shadow-sm"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                        <h2 class="text-xl font-extrabold text-emerald-900">Gợi Ý Việc Làm (AI Matching)</h2>
+                    </div>
+                    <span class="bg-emerald-200 text-emerald-800 text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">Thời gian thực</span>
+                </div>
+                <p class="text-sm text-emerald-700/80 mb-5 pl-11">Hệ thống tự động chấm điểm và lọc các công việc khớp với kỹ năng hiện tại của bạn.</p>
+                <div id="suggested-jobs-list" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-xl font-extrabold text-slate-800 mb-5"><i class="fa-solid fa-list-check mr-2 text-slate-400"></i> Tất Cả Việc Làm Đang Tuyển</h2>
+                <div id="all-jobs-list" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                </div>
+            </div>
+        </div>
+
+        <div id="view-employer" class="fade-in hidden space-y-8">
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="bg-rose-50 text-rose-600 w-8 h-8 rounded-lg flex items-center justify-center"><i class="fa-solid fa-pen-nib"></i></div>
+                    <h2 class="text-xl font-extrabold text-slate-800">Đăng Tin Tuyển Dụng Mới</h2>
+                </div>
+                <form id="job-form" onsubmit="postJob(event)" class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Vị trí tuyển dụng</label>
+                        <input type="text" id="job-title" placeholder="VD: Lập trình viên React" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-semibold focus:outline-none focus:ring-4 focus:ring-rose-100 focus:border-rose-300 transition">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Yêu cầu kỹ năng (cách nhau bằng dấu phẩy)</label>
+                        <input type="text" id="job-skills" placeholder="VD: React, Node.js, MongoDB" required class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3.5 font-semibold focus:outline-none focus:ring-4 focus:ring-rose-100 focus:border-rose-300 transition">
+                    </div>
+                    <div>
+                        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white rounded-xl p-3.5 font-bold shadow-md shadow-rose-200 transition">
+                            <i class="fa-solid fa-bullhorn mr-2"></i> Đăng Tin
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-800"><i class="fa-solid fa-users-viewfinder mr-2 text-slate-400"></i> Danh Sách Ứng Viên & Lọc CV</h2>
+                        <p class="text-sm text-slate-400">Tra cứu ứng viên theo tên, kỹ năng hoặc vị trí ứng tuyển.</p>
+                    </div>
+                    <div class="relative w-full md:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-4 text-slate-400"></i>
+                        <input type="text" id="cv-filter" oninput="filterCVs()" placeholder="Tìm kiếm kỹ năng, tên..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-4 focus:ring-slate-100 focus:border-slate-300 transition">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border border-slate-100">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-400 text-[11px] uppercase tracking-wider font-black">
+                                <th class="p-4">Ứng viên</th>
+                                <th class="p-4">Ứng tuyển vị trí</th>
+                                <th class="p-4">Kỹ năng sở hữu</th>
+                                <th class="p-4 text-center">Trạng thái</th>
+                                <th class="p-4 text-center">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cv-table-body" class="divide-y divide-slate-100 text-sm font-semibold text-slate-600">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs font-bold text-slate-400">
+        <p>© 2026 JobHub - Cổng thông tin tuyển dụng & việc làm thông minh.</p>
+    </footer>
+
+    <div id="job-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm hidden z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 relative shadow-2xl fade-in">
+            <button onclick="toggleModal(false)" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 bg-slate-50 w-8 h-8 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+
+            <div class="flex items-center space-x-3 mb-4 pr-8">
+                <div class="bg-indigo-50 text-indigo-600 w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-briefcase text-lg"></i></div>
+                <div>
+                    <h3 id="modal-job-title" class="text-xl font-extrabold text-slate-800 leading-tight"></h3>
+                    <p id="modal-job-company" class="text-sm font-bold text-slate-400"></p>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl p-4 mb-6 border border-slate-100">
+                <span class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block mb-2">Yêu cầu kỹ năng</span>
+                <div id="modal-job-skills" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <button onclick="confirmApply()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-4 rounded-xl font-black shadow-lg shadow-indigo-100 transition flex items-center justify-center space-x-2">
+                <i class="fa-regular fa-paper-plane"></i>
+                <span>Nộp Hồ Sơ Ngay</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let jobs = JSON.parse(localStorage.getItem('jobs_data')) || [{
+            id: 1,
+            title: "Frontend Developer (React)",
+            skills: ["React", "JavaScript", "CSS"],
+            company: "TechCorp Vietnam"
+        }, {
+            id: 2,
+            title: "UI/UX Designer",
+            skills: ["Figma", "UI", "Design"],
+            company: "Creative Studio"
+        }, {
+            id: 3,
+            title: "Backend Engineer",
+            skills: ["Node.js", "MongoDB", "Express"],
+            company: "DataSys Global"
+        }, {
+            id: 4,
+            title: "Fullstack Developer",
+            skills: ["React", "Node.js", "JavaScript"],
+            company: "StartUp Lab"
+        }];
+
+        let cvs = JSON.parse(localStorage.getItem('cvs_data')) || [{
+            name: "Nguyễn Văn A",
+            target: "Frontend Developer (React)",
+            skills: ["React", "JavaScript", "CSS"],
+            status: "Đang xem xét"
+        }, {
+            name: "Trần Thị B",
+            target: "UI/UX Designer",
+            skills: ["Figma", "Photoshop"],
+            status: "Mới nộp"
+        }];
+
+        let selectedJobId = null;
+
+        window.onload = function() {
+            renderAllJobs();
+            renderSuggestedJobs();
+            renderCVs(cvs);
+        };
+
+        function switchView(view) {
+            const candView = document.getElementById('view-candidate');
+            const empView = document.getElementById('view-employer');
+            const btnCand = document.getElementById('nav-cand');
+            const btnEmp = document.getElementById('nav-emp');
+
+            if (view === 'candidate') {
+                candView.classList.remove('hidden');
+                empView.classList.add('hidden');
+                btnCand.className = "flex items-center space-x-2 px-5 py-2.5 rounded-lg font-bold transition duration-200 shadow-sm bg-white text-indigo-600";
+                btnEmp.className = "flex items-center space-x-2 px-5 py-2.5 rounded-lg font-bold text-slate-500 hover:text-slate-800 transition duration-200";
+            } else {
+                candView.classList.add('hidden');
+                empView.classList.remove('hidden');
+                btnCand.className = "flex items-center space-x-2 px-5 py-2.5 rounded-lg font-bold text-slate-500 hover:text-slate-800 transition duration-200";
+                btnEmp.className = "flex items-center space-x-2 px-5 py-2.5 rounded-lg font-bold transition duration-200 shadow-sm bg-white text-rose-600";
+            }
+        }
+
+        function renderAllJobs() {
+            const list = document.getElementById('all-jobs-list');
+            list.innerHTML = jobs.map(job => `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80 flex flex-col justify-between hover:border-indigo-300 hover:shadow-md transition">
+                    <div>
+                        <h3 class="font-extrabold text-slate-800 mb-1 leading-snug">${job.title}</h3>
+                        <p class="text-xs font-bold text-slate-400 mb-4">🏢 ${job.company}</p>
+                        <div class="flex flex-wrap gap-1 mb-4">
+                            ${job.skills.map(s => `<span class="bg-slate-100 text-slate-600 text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider border border-slate-200/60">${s}</span>`).join('')}
+                        </div>
+                    </div>
+                    <button onclick="openApplyModal(${job.id})" class="w-full bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 py-3 rounded-xl text-xs font-black transition border border-slate-200/60 hover:border-indigo-100">
+                        Xem chi tiết & Nộp CV
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderSuggestedJobs() {
+            const inputSkills = document.getElementById('cand-skills').value;
+            const candSkills = inputSkills.split(',').map(s => s.trim().toLowerCase()).filter(s => s !== "");
+            const container = document.getElementById('suggested-jobs-list');
+
+            let matchedJobs = jobs.filter(job => {
+                return job.skills.some(jobSkill => candSkills.includes(jobSkill.toLowerCase()));
+            });
+
+            if (matchedJobs.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white/60 p-6 rounded-xl border border-dashed border-emerald-300 text-center">
+                        <p class="text-emerald-700/70 font-bold text-sm">Chưa có công việc nào khớp với kỹ năng hiện tại.</p>
+                        <p class="text-emerald-600/50 text-xs font-semibold mt-1">Hãy thử thêm các kỹ năng khác vào hồ sơ nhé!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = matchedJobs.map(job => `
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-l-4 border-emerald-500 border border-slate-100 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-1">
+                            <h3 class="font-extrabold text-emerald-900 leading-snug">${job.title}</h3>
+                            <span class="bg-emerald-100 text-emerald-700 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase tracking-wider flex-shrink-0">Khớp</span>
+                        </div>
+                        <p class="text-xs font-bold text-emerald-600/60 mb-4">🏢 ${job.company}</p>
+                        <div class="flex flex-wrap gap-1 mb-4">
+                            ${job.skills.map(s => `
+                                <span class="${candSkills.includes(s.toLowerCase()) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-100'} text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider border transition">
+                                    ${s}
+                                </span>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <button onclick="openApplyModal(${job.id})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl text-xs font-black transition shadow-md shadow-emerald-100">
+                        Nộp Hồ Sơ Ngay
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openApplyModal(jobId) {
+            selectedJobId = jobId;
+            const job = jobs.find(j => j.id === jobId);
+            if (!job) return;
+
+            document.getElementById('modal-job-title').innerText = job.title;
+            document.getElementById('modal-job-company').innerText = "🏢 " + job.company;
+            document.getElementById('modal-job-skills').innerHTML = job.skills.map(s => 
+                `<span class="bg-indigo-50 text-indigo-600 text-[10px] font-black px-2.5 py-1 rounded-md uppercase tracking-wider border border-indigo-100/80">${s}</span>`
+            ).join('');
+
+            toggleModal(true);
+        }
+
+        function toggleModal(show) {
+            const modal = document.getElementById('job-modal');
+            if(show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function confirmApply() {
+            const name = document.getElementById('cand-name').value.trim();
+            if(!name) {
+                alert("Vui lòng điền họ và tên trong hồ sơ ứng viên trước!");
+                return;
+            }
+            const job = jobs.find(j => j.id === selectedJobId);
+            const skillsInput = document.getElementById('cand-skills').value;
+
+            const newApplication = {
+                name: name,
+                target: job.title,
+                skills: skillsInput.split(',').map(s => s.trim()).filter(s => s !== ""),
+                status: "Mới nộp"
+            };
+
+            cvs.unshift(newApplication);
+            localStorage.setItem('cvs_data', JSON.stringify(cvs));
+            renderCVs(cvs);
+
+            toggleModal(false);
+            alert("🎉 Ứng tuyển thành công! Nhà tuyển dụng sẽ sớm liên hệ với bạn.");
+        }
+
+        function postJob(e) {
+            e.preventDefault();
+            const title = document.getElementById('job-title').value.trim();
+            const skillsInput = document.getElementById('job-skills').value.trim();
+            const skills = skillsInput.split(',').map(s => s.trim()).filter(s => s !== "");
+
+            const newJob = {
+                id: Date.now(),
+                title: title,
+                skills: skills,
+                company: "Công Ty Của Bạn"
+            };
+
+            jobs.unshift(newJob);
+            localStorage.setItem('jobs_data', JSON.stringify(jobs));
+            
+            renderAllJobs();
+            renderSuggestedJobs();
+
+            document.getElementById('job-form').reset();
+            alert("🎉 Đăng tin tuyển dụng mới thành công!");
+        }
+
+        function renderCVs(data) {
+            const tbody = document.getElementById('cv-table-body');
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-slate-400 font-bold italic">Chưa có hồ sơ nào.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = data.map((cv, index) => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-4 font-extrabold text-slate-800">${cv.name}</td>
+                    <td class="p-4 text-xs font-bold text-indigo-600">${cv.target}</td>
+                    <td class="p-4">
+                        <div class="flex flex-wrap gap-1">
+                            ${cv.skills.map(s => `<span class="bg-slate-100 text-slate-600 text-[9px] font-black px-2 py-0.5 rounded border border-slate-200 uppercase">${s}</span>`).join('')}
+                        </div>
+                    </td>
+                    <td class="p-4 text-center">
+                        <select onchange="updateStatus(${index}, this.value)" class="text-xs font-black px-3 py-1.5 rounded-full uppercase tracking-wider cursor-pointer border-0 shadow-sm ring-1 ring-inset focus:ring-2 
+                            ${cv.status === 'Mới nộp' ? 'bg-amber-50 text-amber-700 ring-amber-200' : 
+                              cv.status === 'Đang xem xét' ? 'bg-indigo-50 text-indigo-700 ring-indigo-200' : 
+                              cv.status === 'Đã phỏng vấn' ? 'bg-teal-50 text-teal-700 ring-teal-200' : 
+                              'bg-slate-100 text-slate-500 ring-slate-200'}">
+                            <option value="Mới nộp" ${cv.status === 'Mới nộp' ? 'selected' : ''}>📥 Mới nộp</option>
+                            <option value="Đang xem xét" ${cv.status === 'Đang xem xét' ? 'selected' : ''}>👀 Đang xem xét</option>
+                            <option value="Đã phỏng vấn" ${cv.status === 'Đã phỏng vấn' ? 'selected' : ''}>📞 Đã phỏng vấn</option>
+                            <option value="Từ chối" ${cv.status === 'Từ chối' ? 'selected' : ''}>❌ Từ chối</option>
+                        </select>
+                    </td>
+                    <td class="p-4 text-center">
+                        <button onclick="deleteCV(${index})" class="text-rose-400 hover:text-rose-600 bg-rose-50 w-8 h-8 rounded-xl inline-flex items-center justify-center transition"><i class="fa-regular fa-trash-can"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function filterCVs() {
+            const keyword = document.getElementById('cv-filter').value.toLowerCase().trim();
+            const filtered = cvs.filter(cv => {
+                const matchName = cv.name.toLowerCase().includes(keyword);
+                const matchTarget = cv.target.toLowerCase().includes(keyword);
+                const matchSkills = cv.skills.some(s => s.toLowerCase().includes(keyword));
+                return matchName || matchTarget || matchSkills;
+            });
+            renderCVs(filtered);
+        }
+
+        function updateStatus(index, newStatus) {
+            cvs[index].status = newStatus;
+            localStorage.setItem('cvs_data', JSON.stringify(cvs));
+            renderCVs(cvs);
+        }
+
+        function deleteCV(index) {
+            if(confirm("Bạn có chắc chắn muốn xóa hồ sơ ứng viên này?")) {
+                cvs.splice(index, 1);
+                localStorage.setItem('cvs_data', JSON.stringify(cvs));
+                renderCVs(cvs);
+            }
+        }
+    </script>
+</body>
+
+</html>
